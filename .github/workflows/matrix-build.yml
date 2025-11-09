@@ -1,0 +1,40 @@
+name: Multi-Platform Matrix Build with Artifacts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }} with Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.9', '3.10', '3.11']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: matrix-079f450
+        run: echo "Running matrix build on ${{ matrix.os }} with Python ${{ matrix.python-version }}"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Generate build artifact
+        run: |
+          echo "Build output for OS=${{ matrix.os }}, Python=${{ matrix.python-version }}" > build_info.txt
+          echo "Timestamp: $(date)" >> build_info.txt
+          echo "Commit: $GITHUB_SHA" >> build_info.txt
+          cat build_info.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-079f450-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: build_info.txt
